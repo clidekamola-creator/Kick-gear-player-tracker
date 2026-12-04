@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b2d">
+<meta name="description" content="KickGear helps football players and coaches track development and match performance.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>KickGear Player Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--card:#142137;--line:#293b55;--muted:#aab8ca;--accent:#23b77b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fb;font:16px system-ui,Arial,sans-serif}
+header{padding:20px 16px;background:#101b2d;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.wrap{max-width:850px;margin:auto;padding:16px}.brand{font-size:22px;font-weight:900;letter-spacing:1px}.sub{font-size:11px;color:var(--muted);letter-spacing:1.5px}
+nav{display:flex;gap:6px;overflow:auto;margin-top:14px}button,select,input{font:inherit}
+nav button,.btn,.event{border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:#1a2a42;color:#fff;cursor:pointer}
+nav button.active,.btn.primary{background:var(--accent);border-color:var(--accent);color:#06150e;font-weight:750}
+section{display:none}section.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0}
+.metric{font-size:28px;font-weight:850}.muted{color:var(--muted);font-size:13px}
+label{display:block;margin:10px 0 5px;color:var(--muted);font-size:13px}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#0e1a2b;color:#fff}
+.bar{height:8px;border-radius:10px;background:#26364d;overflow:hidden;margin-top:6px}.bar span{display:block;height:100%;background:var(--accent)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.events{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.notice{border-left:3px solid #e7b84b;padding:10px;background:#282619;border-radius:7px;color:#f5e9c7;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="padding:0 16px">
+<div class="brand">⚽ KICKGEAR</div><div class="sub">PLAYER DEVELOPMENT CENTRE</div>
+<nav>
+<button class="active" data-tab="overview">Overview</button>
+<button data-tab="squad">Squad</button>
+<button data-tab="match">Match centre</button>
+<button data-tab="premium">Premium</button>
+</nav></div></header>
+<main class="wrap">
+<div class="notice">Early test version: information is saved only on this device. Accounts, cloud sync, real GPS tracking and payments are not connected yet.</div>
+<section id="overview" class="active">
+<div class="row"><h2>Development overview</h2><select id="role" style="max-width:145px"><option>Player</option><option>Coach</option></select></div>
+<div class="grid">
+<div class="card"><div class="muted">Overall rating</div><div class="metric" id="rating">78/100</div></div>
+<div class="card"><div class="muted">Training sessions</div><div class="metric" id="sessions">0</div></div>
+<div class="card"><div class="muted">Matches recorded</div><div class="metric" id="matches">0</div></div>
+<div class="card"><div class="muted">Squad members</div><div class="metric" id="players">1</div></div>
+</div>
+<div class="card"><h3>Player skills</h3><div id="skills"></div></div>
+<div class="card"><h3>Record a training assessment</h3>
+<label for="skill">Skill</label><select id="skill"><option>Passing</option><option>Shooting</option><option>Dribbling</option><option>Fitness</option><option>Decision making</option><option>Defending</option></select>
+<label for="score">Score out of 100</label><input id="score" type="number" min="0" max="100" value="75">
+<label for="note">Coach notes</label><input id="note" maxlength="120" placeholder="What went well? What to improve?">
+<button class="btn primary" id="saveTraining" style="margin-top:12px">Save assessment</button>
+</div>
+</section>
+<section id="squad">
+<h2>Squad management</h2>
+<div id="roster"></div>
+<div class="card"><h3>Add a player</h3><label for="playerName">Player name</label><input id="playerName" maxlength="40" placeholder="Player name">
+<label for="position">Position</label><select id="position"><option>Midfielder</option><option>Striker</option><option>Defender</option><option>Goalkeeper</option><option>Winger</option></select>
+<button class="btn primary" id="addPlayer" style="margin-top:12px">Add player</button></div>
+</section>
+<section id="match">
+<h2>Match centre</h2><div class="card">
+<div class="row"><b>Demo match</b><span class="muted" id="matchStatus">Not started</span></div>
+<div class="metric" style="text-align:center;margin:14px" id="scoreline">0 — 0</div>
+<div class="grid">
+<div><div class="muted">Passes completed</div><div class="metric" id="passes">0</div></div>
+<div><div class="muted">Shots</div><div class="metric" id="shots">0</div></div>
+<div><div class="muted">Goals</div><div class="metric" id="goals">0</div></div>
+<div><div class="muted">Assists</div><div class="metric" id="assists">0</div></div>
+</div><button class="btn primary" id="toggleMatch" style="margin-top:14px">Start match</button></div>
+<div class="card"><h3>Record match events</h3><div class="events">
+<button class="event" data-event="passes">＋ Pass completed</button><button class="event" data-event="shots">＋ Shot</button>
+<button class="event" data-event="goals">＋ Goal</button><button class="event" data-event="assists">＋ Assist</button>
+</div></div>
+<div class="card"><h3>GPS tracking</h3><p class="muted">GPS is not active in this starter version. A future Android build should request permission only during an active training or match session.</p><button class="btn" id="gpsInfo">GPS requirements</button></div>
+</section>
+<section id="premium">
+<h2>KickGear memberships</h2>
+<div class="card"><b>FREE</b><div class="metric">K0</div><p class="muted">Basic player profiles, assessments and manual match logs.</p></div>
+<div class="card"><b>PRO PLAYER</b><div class="metric">K30 <small class="muted">/ month · proposed price</small></div><p class="muted">Advanced reports, progress comparisons and match summaries.</p><button class="btn" data-pay="Pro Player">Register interest</button></div>
+<div class="card"><b>ACADEMY</b><div class="metric">K100 <small class="muted">/ month · proposed price</small></div><p class="muted">Squad analytics, coach tools and academy reports.</p><button class="btn" data-pay="Academy">Register interest</button></div>
+<p class="notice">Payments are disabled. Do not enter mobile-money PINs or payment details here. Real MTN MoMo/Airtel Money checkout needs a verified merchant and secure payment integration.</p>
+</section>
+</main>
+<footer>KICKGEAR · EARLY TEST BUILD · Sample data only</footer>
+<script>
+const $=id=>document.getElementById(id);
+const defaultState={players:[{name:"Demo Player",position:"Midfielder"}],skills:{Passing:82,Shooting:71,Dribbling:85,Fitness:74,"Decision making":78,Defending:68},sessions:[],matches:0,events:{passes:0,shots:0,goals:0,assists:0},running:false};
+let state;
+try{state=JSON.parse(localStorage.getItem("kickgear-state"))||structuredClone(defaultState)}catch(e){state=JSON.parse(JSON.stringify(defaultState))}
+function save(){localStorage.setItem("kickgear-state",JSON.stringify(state));render()}
+function render(){
+const vals=Object.values(state.skills);$("rating").textContent=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length)+"/100";
+$("sessions").textContent=state.sessions.length;$("matches").textContent=state.matches;$("players").textContent=state.players.length;
+$("skills").innerHTML=Object.entries(state.skills).map(([k,v])=>`<div style="margin:12px 0"><div class="row"><span>${k}</span><b>${v}/100</b></div><div class="bar"><span style="width:${v}%"></span></div></div>`).join("");
+$("roster").innerHTML=state.players.map(p=>`<div class="card"><b>${safe(p.name)}</b><div class="muted">${safe(p.position)}</div></div>`).join("");
+["passes","shots","goals","assists"].forEach(k=>$(k).textContent=state.events[k]);
+$("scoreline").textContent=state.events.goals+" — 0";
+$("matchStatus").textContent=state.running?"Demo match in progress":"Not started";
+$("toggleMatch").textContent=state.running?"End match":"Start match";
+}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("main section").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab))});
+$("saveTraining").onclick=()=>{let v=Number($("score").value),k=$("skill").value;if(!Number.isInteger(v)||v<0||v>100){alert("Enter a score from 0 to 100.");return}state.skills[k]=Math.round((state.skills[k]+v)/2);state.sessions.push({skill:k,score:v,note:$("note").value});$("note").value="";save()};
+$("addPlayer").onclick=()=>{let n=$("playerName").value.trim();if(!n){$("playerName").focus();return}state.players.push({name:n,position:$("position").value});$("playerName").value="";save()};
+$("toggleMatch").onclick=()=>{if(!state.running){state.running=true;state.events={passes:0,shots:0,goals:0,assists:0}}else{state.running=false;state.matches++}save()};
+document.querySelectorAll("[data-event]").forEach(b=>b.onclick=()=>{if(!state.running){alert("Start the demo match first.");return}state.events[b.dataset.event]++;save()});
+$("gpsInfo").onclick=()=>alert("GPS will be added in a native Android build with clear, session-only location permission.");
+document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>alert("Thanks for your interest in "+b.dataset.pay+". Checkout is not enabled in this test build."));
+render();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script></body></html>
